@@ -143,9 +143,15 @@ export function CanvasOverlay({ docState, setDocState }: { docState: PdfDocument
 
           setDocState(prev => {
             const currentNodes = prev.pages[docState.currentPage]?.nodes || [];
-            // To avoid unnecessary re-renders, only update if nodes changed (simplified check)
-            if (currentNodes.length === validNodes.length) return prev;
             
+            if (currentNodes.length > 0) {
+              // The page was already initialized with its valid baseScale and nodes.
+              // We intentionally freeze the `baseScale`, `originalWidth`, and `originalHeight` permanently 
+              // at their initial values so our CSS `transform: scale(zoomFactor)` maps pixel-perfectly without rewriting 500 coordinates organically.
+              return prev;
+            }
+            
+            // First time loading this page, inject the scraped text baseline nodes safely
             return {
               ...prev,
               pages: {
@@ -188,6 +194,7 @@ export function CanvasOverlay({ docState, setDocState }: { docState: PdfDocument
 
   const [contextMenuPosition, setContextMenuPosition] = useState({ x: 0, y: 0 });
   const [drawingId, setDrawingId] = useState<string | null>(null);
+  const [isAdjustingImage, setIsAdjustingImage] = useState<string | null>(null);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (docState.tool !== 'pen' && docState.tool !== 'eraser') return;
@@ -316,9 +323,10 @@ export function CanvasOverlay({ docState, setDocState }: { docState: PdfDocument
         onContextMenu={(e) => {
           if (!containerRef.current) return;
           const rect = containerRef.current.getBoundingClientRect();
+          const zoomFactor = (docState.scale || 1.5) / (docState.pages[docState.currentPage]?.baseScale || 1.5);
           setContextMenuPosition({
-            x: e.clientX - rect.left,
-            y: e.clientY - rect.top
+            x: (e.clientX - rect.left) / zoomFactor,
+            y: (e.clientY - rect.top) / zoomFactor
           });
         }}
       >
@@ -378,7 +386,10 @@ export function CanvasOverlay({ docState, setDocState }: { docState: PdfDocument
                 scale={zoomFactor}
                 size={{ width: node.box.width, height: node.box.height }}
                 position={{ x: node.box.x, y: node.box.y }}
+                onDragStart={() => setIsAdjustingImage(node.id)}
+                onResizeStart={() => setIsAdjustingImage(node.id)}
                 onDragStop={(e, d) => {
+                  setIsAdjustingImage(null);
                   setDocState(prev => ({
                     ...prev,
                     pages: {
@@ -393,6 +404,7 @@ export function CanvasOverlay({ docState, setDocState }: { docState: PdfDocument
                   }));
                 }}
                 onResizeStop={(e, direction, ref, delta, position) => {
+                  setIsAdjustingImage(null);
                   setDocState(prev => ({
                     ...prev,
                     pages: {
@@ -409,9 +421,10 @@ export function CanvasOverlay({ docState, setDocState }: { docState: PdfDocument
                     }
                   }));
                 }}
-                className={`absolute border-2 pointer-events-auto cursor-grab active:cursor-grabbing flex items-center justify-center overflow-hidden
+                className={`absolute border-2 pointer-events-auto cursor-grab active:cursor-grabbing flex items-center justify-center overflow-hidden transition-opacity duration-150
                   ${isImageSelected ? 'border-blue-500 shadow-lg' : 'border-dashed border-transparent hover:border-blue-400'}
                   ${node.content ? '' : 'hover:bg-blue-500/20'}
+                  ${isAdjustingImage === node.id ? 'opacity-40' : 'opacity-100'}
                 `}
                 style={{ backgroundColor: node.content ? 'white' : 'transparent', zIndex: isImageSelected ? 50 : 1 }}
                 onClick={() => setDocState(prev => ({ ...prev, selectedNodeId: node.id }))}

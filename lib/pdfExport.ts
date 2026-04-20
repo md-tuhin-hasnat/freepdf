@@ -62,8 +62,9 @@ export async function exportModifiedPdf(state: PdfDocumentState): Promise<Blob> 
           });
         }
 
+        const scale = state.pages[pageIndex]?.baseScale || 1.5;
         // Calculate scaled font size based on original coordinates matrix
-        const scaledFontSize = node.fontSize ? (node.fontSize / (state.scale || 1.5)) : 12;
+        const scaledFontSize = node.fontSize ? (node.fontSize / scale) : 12;
 
         let activeFont = helveticaFont;
         if (node.isBold && node.isItalic) activeFont = helveticaBoldOblique;
@@ -95,7 +96,7 @@ export async function exportModifiedPdf(state: PdfDocumentState): Promise<Blob> 
           // If the box y was measured from top-left in the DOM, we'd need to invert: pageHeight - y - height
           // Since the Canvas Overlay maps y from the bottom up (if it used standard PDF coords), we use node.box
           // Let's rely on standard scaled conversion representing the UI visually.
-          const scale = state.scale || 1.5;
+          const scale = state.pages[pageIndex]?.baseScale || 1.5;
           const w = node.box.width / scale;
           const h = node.box.height / scale;
           const x = node.box.x / scale;

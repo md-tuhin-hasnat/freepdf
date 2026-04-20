@@ -123,8 +123,7 @@ export default function EditorPage() {
       <main className="flex flex-col h-screen items-center justify-center bg-zinc-50 font-sans px-4">
         <StructuredData />
         <article className="mt-8 mb-12 flex flex-col items-center">
-          <Image src="/pdfglint.png" alt="PdfGlint the open-source web-based PDF image replacing editor logo" width={96} height={96} className="mb-6 shadow-sm rounded-2xl" priority />
-          <h1 className="text-4xl text-center md:text-5xl font-extrabold mb-4 text-zinc-800 tracking-tight">PdfGlint Editor</h1>
+          <Image src="/pdfglint.png" alt="PdfGlint the open-source web-based PDF image replacing editor logo" width={300} height={64} className="mb-6 h-[64]" priority />
           <h2 className="text-xl md:text-2xl text-center font-medium text-zinc-600 max-w-2xl text-balance">The fastest way to insert pictures and replace images in a PDF document free online.</h2>
         </article>
         
