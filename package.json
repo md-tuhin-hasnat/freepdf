@@ -9,9 +9,18 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@radix-ui/react-context-menu": "^2.2.16",
+    "@radix-ui/react-dialog": "^1.1.15",
+    "@radix-ui/react-menubar": "^1.1.16",
+    "idb-keyval": "^6.2.2",
+    "lucide-react": "^1.8.0",
     "next": "16.3.0-canary.2",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^5.6.205",
     "react": "19.2.5",
-    "react-dom": "19.2.5"
+    "react-dom": "19.2.5",
+    "react-dropzone": "^15.0.0",
+    "react-rnd": "^10.5.3"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",

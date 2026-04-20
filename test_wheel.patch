@@ -1,0 +1,10 @@
+--- app/page.tsx
++++ app/page.tsx
+@@ -107,3 +107,3 @@
+         <div className="flex-1 flex flex-col relative">
+           <Toolbar docState={docState} setDocState={setDocState} />
+ 
+-          <main className="flex-1 overflow-auto flex justify-center p-8 bg-zinc-200 shadow-inner">
++          <main id="pdf-scroll-container" className="flex-1 overflow-auto flex justify-center p-8 bg-zinc-200 shadow-inner">
+             <CanvasOverlay docState={docState} setDocState={setDocState} />
+           </main>
